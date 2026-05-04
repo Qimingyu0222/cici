@@ -6,6 +6,7 @@
     render-inactive-tabs
   >
     <HoppSmartTab
+      v-if="visibleTabs.has('collections')"
       :id="'collections'"
       :icon="IconFolder"
       :label="`${t('tab.collections')}`"
@@ -13,6 +14,7 @@
       <Collections />
     </HoppSmartTab>
     <HoppSmartTab
+      v-if="visibleTabs.has('env')"
       :id="'env'"
       :icon="IconLayers"
       :label="`${t('tab.environments')}`"
@@ -20,6 +22,7 @@
       <Environments />
     </HoppSmartTab>
     <HoppSmartTab
+      v-if="visibleTabs.has('history')"
       :id="'history'"
       :icon="IconClock"
       :label="`${t('tab.history')}`"
@@ -27,6 +30,7 @@
       <History :page="'rest'" :selected-tab="selectedNavigationTab" />
     </HoppSmartTab>
     <HoppSmartTab
+      v-if="visibleTabs.has('share-request')"
       :id="'share-request'"
       :icon="IconShare2"
       :label="`${t('tab.shared_requests')}`"
@@ -34,6 +38,7 @@
       <Share />
     </HoppSmartTab>
     <HoppSmartTab
+      v-if="visibleTabs.has('codegen')"
       :id="'codegen'"
       :icon="IconCode"
       :label="`${t('tab.codegen')}`"
@@ -52,7 +57,7 @@
       />
     </HoppSmartTab>
     <HoppSmartTab
-      v-if="isMockServerVisible"
+      v-if="visibleTabs.has('mock-servers')"
       :id="'mock-servers'"
       :icon="IconServer"
       :label="`${t('tab.mock_servers')}`"
@@ -74,25 +79,29 @@ import IconFolder from "~icons/lucide/folder"
 import IconShare2 from "~icons/lucide/share-2"
 import IconCode from "~icons/lucide/code"
 import IconServer from "~icons/lucide/server"
-import { ref } from "vue"
+import { computed, ref } from "vue"
 import { useI18n } from "@composables/i18n"
 import MockServerDashboard from "~/components/mockServer/MockServerDashboard.vue"
 import { useMockServerWorkspaceSync } from "~/composables/mockServerWorkspace"
 import { useMockServerVisibility } from "~/composables/mockServerVisibility"
+import { isLocalApiToolMode } from "~/helpers/localApiToolMode"
+import { getRestSidebarTabIds, RestSidebarTabId } from "~/helpers/sidebarTabs"
 
 const t = useI18n()
 
 const { isMockServerVisible } = useMockServerVisibility()
 
-type RequestOptionTabs =
-  | "history"
-  | "collections"
-  | "env"
-  | "share-request"
-  | "codegen"
-  | "mock-servers"
+const selectedNavigationTab = ref<RestSidebarTabId>("collections")
 
-const selectedNavigationTab = ref<RequestOptionTabs>("collections")
+const visibleTabs = computed(
+  () =>
+    new Set(
+      getRestSidebarTabIds({
+        isLocalApiToolMode,
+        isMockServerVisible: isMockServerVisible.value,
+      })
+    )
+)
 
 // Ensure mock servers are kept in sync with workspace changes globally
 useMockServerWorkspaceSync()

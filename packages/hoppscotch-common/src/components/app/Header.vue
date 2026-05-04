@@ -136,7 +136,7 @@
           }"
         >
           <div
-            v-if="currentUser === null"
+            v-if="!isLocalApiToolMode && currentUser === null"
             class="inline-flex items-center space-x-2"
           >
             <HoppButtonSecondary
@@ -165,7 +165,10 @@
             @handle-click="handleTeamEdit()"
           />
           <div
-            v-if="workspaceSelectorFlagEnabled || currentUser"
+            v-if="
+              !isLocalApiToolMode &&
+              (workspaceSelectorFlagEnabled || currentUser)
+            "
             class="inline-flex items-center space-x-2"
           >
             <div
@@ -372,6 +375,7 @@ import { defineActionHandler, invokeAction } from "@helpers/actions"
 import { breakpointsTailwind, useBreakpoints, useNetwork } from "@vueuse/core"
 import { useService } from "dioc/vue"
 import * as TE from "fp-ts/TaskEither"
+import { isLocalApiToolMode } from "~/helpers/localApiToolMode"
 import { pipe } from "fp-ts/function"
 import type { Instance } from "tippy.js"
 import { computed, onMounted, reactive, ref, watch } from "vue"
@@ -647,10 +651,8 @@ defineActionHandler("modals.team.invite", () => {
 
 defineActionHandler(
   "user.login",
-  () => {
-    invokeAction("modals.login.toggle")
-  },
-  computed(() => !currentUser.value)
+  () => {},
+  computed(() => false)
 )
 
 defineActionHandler("modals.team.delete", ({ teamId }) => {

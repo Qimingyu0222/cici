@@ -20,6 +20,16 @@ import ImportMetaEnv from "@import-meta-env/unplugin"
 
 const ENV = loadEnv("development", path.resolve(__dirname, "../../"), ["VITE_"])
 
+const filterSitemapRoutes = (routes: any[]): any[] =>
+  routes
+    .filter((route) => route && typeof route.path === "string")
+    .map((route) => ({
+      ...route,
+      children: Array.isArray(route.children)
+        ? filterSitemapRoutes(route.children)
+        : route.children,
+    }))
+
 export default defineConfig({
   envPrefix: process.env.HOPP_ALLOW_RUNTIME_ENV ? "VITE_BUILDTIME_" : "VITE_",
   envDir: path.resolve(__dirname, "../../"),
@@ -110,23 +120,29 @@ export default defineConfig({
       dirs: ["../hoppscotch-common/src/pages", "./src/pages"],
       importMode: "async",
       onRoutesGenerated(routes) {
-        generateSitemap({
-          routes,
-          nuxtStyle: true,
-          allowRobots: true,
-          dest: ".sitemap-gen",
-          hostname: ENV.VITE_BASE_URL,
-        })
+        if (ENV.VITE_BASE_URL) {
+          generateSitemap({
+            routes: filterSitemapRoutes(routes),
+            nuxtStyle: true,
+            allowRobots: true,
+            dest: ".sitemap-gen",
+            hostname: ENV.VITE_BASE_URL,
+          })
+        }
       },
     }),
-    StaticCopy({
-      targets: [
-        {
-          src: normalizePath(path.resolve(__dirname, "./.sitemap-gen/*")),
-          dest: normalizePath(path.resolve(__dirname, "./dist")),
-        },
-      ],
-    }),
+    ...(ENV.VITE_BASE_URL
+      ? [
+          StaticCopy({
+            targets: [
+              {
+                src: normalizePath(path.resolve(__dirname, "./.sitemap-gen/*")),
+                dest: normalizePath(path.resolve(__dirname, "./dist")),
+              },
+            ],
+          }),
+        ]
+      : []),
     Layouts({
       layoutsDirs: "../hoppscotch-common/src/layouts",
       defaultLayout: "default",

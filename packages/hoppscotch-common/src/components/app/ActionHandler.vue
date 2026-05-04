@@ -1,7 +1,10 @@
 <template>
   <AppShortcuts :show="showShortcuts" @close="showShortcuts = false" />
   <AppShare :show="showShare" @hide-modal="showShare = false" />
-  <FirebaseLogin v-if="showLogin" @hide-modal="showLogin = false" />
+  <FirebaseLogin
+    v-if="!isLocalApiToolMode && showLogin"
+    @hide-modal="showLogin = false"
+  />
   <InstanceSwitcher
     v-if="showInstanceSwitcher"
     @hide-modal="showInstanceSwitcher = false"
@@ -16,6 +19,7 @@
 <script setup lang="ts">
 import { ref } from "vue"
 import { defineActionHandler } from "~/helpers/actions"
+import { isLocalApiToolMode } from "~/helpers/localApiToolMode"
 
 const showShortcuts = ref(false)
 const showShare = ref(false)
@@ -32,6 +36,8 @@ defineActionHandler("modals.share.toggle", () => {
 })
 
 defineActionHandler("modals.login.toggle", () => {
+  if (isLocalApiToolMode) return
+
   showLogin.value = !showLogin.value
 })
 
